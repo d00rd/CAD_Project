@@ -20,6 +20,7 @@ simple MyQ
 {
     parameters: 
         int qlp;
+        string trafficClass = default("eMBB");
       gates:
         input rxScheduling;
         input rxPackets;

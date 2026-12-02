@@ -18,6 +18,7 @@ import Source;
 module User
 {
     parameters:
+    	string trafficClass = default("eMBB");
     	@display("i=block/user");
 
    // @display("bgb=90,160");
@@ -28,9 +29,13 @@ module User
         input rxScheduling;
 
     submodules:
-        generator: Source;
+        generator: Source {
+            trafficClass = parent.trafficClass;
+        }
 
-        myqq: MyQ;
+        myqq: MyQ {
+            trafficClass = parent.trafficClass;
+        }
 
     connections:
         rxScheduling --> myqq.rxScheduling;

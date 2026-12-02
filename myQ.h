@@ -17,6 +17,7 @@
 #define __SCHED_TST_MYQ_H_
 
 #include <omnetpp.h>
+#include <string>
 
 using namespace omnetpp;
 
@@ -29,6 +30,7 @@ class MyQ : public cSimpleModule
   protected:
      //cMessage *msgServiced;
     // cMessage *endServiceMsg;
+     std::string trafficClass;
      cQueue queue;
     virtual void initialize();
     virtual void handleMessage(cMessage *msg);

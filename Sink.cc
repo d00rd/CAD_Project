@@ -28,7 +28,15 @@ void Sink::handleMessage(cMessage *msg)
     //if (msg->arrivedOn("rxPackets",i)) {
         //do something msg is from user [i]
     //}
-      EV << "Received " << msg->getName() << ", lifetime: " << lifetime << "s" << endl;
+    if (msg->hasPar("trafficClass") && msg->hasPar("userId") && msg->hasPar("blockId")) {
+        EV << "Received " << msg->getName()
+           << " (class=" << msg->par("trafficClass").stringValue()
+           << ", user=" << msg->par("userId").longValue()
+           << ", block=" << msg->par("blockId").longValue()
+           << "), lifetime: " << lifetime << "s" << endl;
+    } else {
+        EV << "Received " << msg->getName() << ", lifetime: " << lifetime << "s" << endl;
+    }
     //  emit(lifetimeSignal, lifetime);
       delete msg;
 }

@@ -29,6 +29,8 @@ Source::~Source()
 
 void Source::initialize()
 {
+    trafficClass = par("trafficClass").stringValue();
+    nextBlockId = 0;
     sendMessageEvent = new cMessage("sendMessageEvent");
     scheduleAt(simTime(), sendMessageEvent);
 }
@@ -39,8 +41,15 @@ void Source::handleMessage(cMessage *msg)
 {
     ASSERT(msg == sendMessageEvent);
 //for(j=0;j<nrPackets;j++){
-    cMessage *job = new cMessage("job");
+    std::string jobName = trafficClass + "_job";
+    cMessage *job = new cMessage(jobName.c_str());
     //the "job" message can have a parameter PacketLength !
+    job->addPar("trafficClass");
+    job->par("trafficClass").setStringValue(trafficClass.c_str());
+    job->addPar("userId");
+    job->par("userId").setLongValue(getParentModule()->getIndex());
+    job->addPar("blockId");
+    job->par("blockId").setLongValue(nextBlockId++);
     send(job, "txPackets");
 
 //}

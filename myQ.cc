@@ -19,7 +19,9 @@ Define_Module(MyQ);
 
 void MyQ::initialize()
 {
-    queue.setName("queue");
+    trafficClass = par("trafficClass").stringValue();
+    std::string qName = trafficClass + "_queue";
+    queue.setName(qName.c_str());
 }
 
 void MyQ::handleMessage(cMessage *msg)
@@ -48,14 +50,20 @@ void MyQ::handleMessage(cMessage *msg)
     cMessage *qInfo = new cMessage("qInfo");
     qInfo->addPar("ql_info");
     qInfo->par("ql_info").setLongValue(ql);//ql instead of 2
+    qInfo->addPar("trafficClass");
+    qInfo->par("trafficClass").setStringValue(trafficClass.c_str());
 
     //only for test
 
     int i =  getParentModule()->getIndex();
 
     long ql_info_tst = qInfo->par("ql_info");
-    EV << "ql[" << i<<"] = " << ql << " ql_info_tst = " << ql_info_tst << endl;
-    send(qInfo, "txInfo");
+    EV << trafficClass << " ql[" << i<<"] = " << ql << " ql_info_tst = " << ql_info_tst << endl;
+    if (gate("txInfo")->isPathOK()) {
+        send(qInfo, "txInfo");
+    } else {
+        delete qInfo;
+    }
 
     /* Communication between modules using parameters
     ql = queue.getLength();

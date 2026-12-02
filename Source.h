@@ -17,6 +17,7 @@
 #define __SCHED_TST_SOURCE_H_
 
 #include <omnetpp.h>
+#include <string>
 
 using namespace omnetpp;
 
@@ -27,6 +28,8 @@ class Source : public cSimpleModule
 {
 private:
     cMessage *sendMessageEvent;
+    std::string trafficClass;
+    long nextBlockId;
 
 public:
     Source();
