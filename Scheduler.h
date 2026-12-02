@@ -17,29 +17,45 @@
 #define __SCHED_TST_SCHEDULER_H_
 
 #include <omnetpp.h>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace omnetpp;
 
-/**
- * TODO - Generated class
- */
+enum class PriorityType
+{
+    Low,
+    Medium,
+    High
+};
+
 class Scheduler : public cSimpleModule
 {
 public:
     Scheduler();
     ~Scheduler();
 private:
+    using Priority = std::pair<int, simtime_t>;
+    using PriorityFunction = Priority (Scheduler::*)(int) const;
+
     cMessage *selfMsg;
     int NrUsers;
     int NrOfChannels;
-   // int userWeights[3];
-    int q[10];// queues' lengths. NrUsers should be <= 10 !!!
-    int NrBlocks[10];
-    int NextUser = 0;
-    int r[10] = {7, 7, 5, 5, 3};
-    void RoundRobin(int user, int channels, int checked);
-    int best_quality();
-    void Opportunistic();
+    int maxChannelsPerUser;
+    int nextUser;
+    std::vector<int> queueLengths;
+    std::vector<int> allocatedBlocks;
+    std::vector<PriorityType> priorityTypes;
+    std::vector<simtime_t> lastServedAt;
+    std::vector<bool> hasBeenServed;
+
+    PriorityType parsePriorityType(const char *priorityType) const;
+    int priorityWeightForUser(int user) const;
+    Priority roundRobinPriorityForUser(int user) const;
+    Priority weightedRoundRobinPriorityForUser(int user) const;
+    Priority opportunisticPriorityForUser(int user) const;
+    void runAuction(PriorityFunction priorityFunction);
 protected:
     virtual void initialize();
     virtual void handleMessage(cMessage *msg);

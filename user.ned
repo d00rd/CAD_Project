@@ -19,6 +19,7 @@ module User
 {
     parameters:
     	string trafficClass = default("eMBB");
+        string priorityType = default("medium");
     	@display("i=block/user");
 
    // @display("bgb=90,160");
@@ -35,6 +36,7 @@ module User
 
         myqq: MyQ {
             trafficClass = parent.trafficClass;
+            priorityType = parent.priorityType;
         }
 
     connections:

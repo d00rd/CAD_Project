@@ -21,6 +21,7 @@ simple MyQ
     parameters: 
         int qlp;
         string trafficClass = default("eMBB");
+        string priorityType = default("medium");
       gates:
         input rxScheduling;
         input rxPackets;

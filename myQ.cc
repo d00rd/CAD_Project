@@ -20,6 +20,11 @@ Define_Module(MyQ);
 void MyQ::initialize()
 {
     trafficClass = par("trafficClass").stringValue();
+    priorityType = par("priorityType").stringValue();
+    if (priorityType != "low" && priorityType != "medium" && priorityType != "high")
+        throw cRuntimeError("Unknown priorityType '%s'; expected 'low', 'medium', or 'high'",
+                            priorityType.c_str());
+
     std::string qName = trafficClass + "_queue";
     queue.setName(qName.c_str());
 }
@@ -52,6 +57,8 @@ void MyQ::handleMessage(cMessage *msg)
     qInfo->par("ql_info").setLongValue(ql);//ql instead of 2
     qInfo->addPar("trafficClass");
     qInfo->par("trafficClass").setStringValue(trafficClass.c_str());
+    qInfo->addPar("priorityType");
+    qInfo->par("priorityType").setStringValue(priorityType.c_str());
 
     //only for test
 

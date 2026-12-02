@@ -31,6 +31,7 @@ class MyQ : public cSimpleModule
      //cMessage *msgServiced;
     // cMessage *endServiceMsg;
      std::string trafficClass;
+     std::string priorityType;
      cQueue queue;
     virtual void initialize();
     virtual void handleMessage(cMessage *msg);
