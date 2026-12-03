@@ -17,8 +17,6 @@
 #define __SCHED_TST_SCHEDULER_H_
 
 #include <omnetpp.h>
-#include <string>
-#include <utility>
 #include <vector>
 
 using namespace omnetpp;
@@ -36,25 +34,21 @@ public:
     Scheduler();
     ~Scheduler();
 private:
-    using Priority = std::pair<int, simtime_t>;
-    using PriorityFunction = Priority (Scheduler::*)(int) const;
+    using PriorityFunction = double (Scheduler::*)(int) const;
 
     cMessage *selfMsg;
     int NrUsers;
     int NrOfChannels;
-    int maxChannelsPerUser;
     int nextUser;
     std::vector<int> queueLengths;
     std::vector<int> allocatedBlocks;
     std::vector<PriorityType> priorityTypes;
     std::vector<simtime_t> lastServedAt;
-    std::vector<bool> hasBeenServed;
 
-    PriorityType parsePriorityType(const char *priorityType) const;
     int priorityWeightForUser(int user) const;
-    Priority roundRobinPriorityForUser(int user) const;
-    Priority weightedRoundRobinPriorityForUser(int user) const;
-    Priority opportunisticPriorityForUser(int user) const;
+    double roundRobinPriorityForUser(int user) const;
+    double weightedRoundRobinPriorityForUser(int user) const;
+    double opportunisticPriorityForUser(int user) const;
     void runAuction(PriorityFunction priorityFunction);
 protected:
     virtual void initialize();

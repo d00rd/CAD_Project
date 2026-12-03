@@ -15,8 +15,6 @@
 
 #include "Scheduler.h"
 
-#include <algorithm>
-
 Define_Module(Scheduler);
 
 Scheduler::Scheduler()
@@ -24,7 +22,6 @@ Scheduler::Scheduler()
     selfMsg = nullptr;
     NrUsers = 0;
     NrOfChannels = 0;
-    maxChannelsPerUser = 0;
     nextUser = 0;
 }
 
@@ -38,20 +35,26 @@ void Scheduler::initialize()
 {
     NrUsers = par("gateSize").intValue();
     NrOfChannels = par("numberOfChannels").intValue();
-    maxChannelsPerUser = par("maxChannelsPerUser").intValue();
 
     if (NrUsers <= 0)
         throw cRuntimeError("Scheduler requires at least one user");
     if (NrOfChannels <= 0)
         throw cRuntimeError("numberOfChannels must be greater than zero");
-    if (maxChannelsPerUser < -1)
-        throw cRuntimeError("maxChannelsPerUser must be -1 (unlimited) or greater");
 
     queueLengths.assign(NrUsers, 0);
     allocatedBlocks.assign(NrUsers, 0);
-    priorityTypes.assign(NrUsers, PriorityType::Medium);
+
+    //priorityValues(NrUsers, PriorityType::Medium)
+    const PriorityType priorityValues[] = {
+        PriorityType::Low,
+        PriorityType::Medium,
+        PriorityType::High
+    };
+    priorityTypes.resize(NrUsers);
+    for (int user = 0; user < NrUsers; ++user)
+        priorityTypes[user] = priorityValues[user % 3];
+
     lastServedAt.assign(NrUsers, SIMTIME_ZERO);
-    hasBeenServed.assign(NrUsers, false);
     selfMsg = new cMessage("selfMsg");
     scheduleAt(simTime(), selfMsg);
 }
@@ -65,8 +68,6 @@ PriorityType Scheduler::parsePriorityType(const char *priorityType) const
         return PriorityType::Medium;
     if (type == "high")
         return PriorityType::High;
-    throw cRuntimeError("Unknown priorityType '%s'; expected 'low', 'medium', or 'high'",
-                        priorityType);
 }
 
 int Scheduler::priorityWeightForUser(int user) const
@@ -79,38 +80,38 @@ int Scheduler::priorityWeightForUser(int user) const
     throw cRuntimeError("Invalid priority type for user %d", user);
 }
 
-Scheduler::Priority Scheduler::roundRobinPriorityForUser(int user) const
+double Scheduler::roundRobin(int user) const
 {
-    return std::make_pair(hasBeenServed[user] ? 1 : 0, lastServedAt[user]);
+    return (simTime() - lastServedAt[user]).dbl();
 }
 
-Scheduler::Priority Scheduler::weightedRoundRobinPriorityForUser(int user) const
+double Scheduler::weightedRoundRobin(int user) const
 {
-    const simtime_t weightedElapsed = (simTime() - lastServedAt[user]) * priorityWeightForUser(user);
-    return std::make_pair(0, -weightedElapsed);
+    const simtime_t weightedElapsed = (simTime() - lastServedAt[user]) *
+            priorityWeightForUser(user);
+    return weightedElapsed.dbl();
 }
 
-Scheduler::Priority Scheduler::opportunisticPriorityForUser(int user) const
+double Scheduler::opportunistic(int user) const
 {
-    return std::make_pair(-priorityWeightForUser(user), SIMTIME_ZERO);
+    return priorityWeightForUser(user);
 }
 
 void Scheduler::runAuction(PriorityFunction priorityFunction)
 {
-    std::fill(allocatedBlocks.begin(), allocatedBlocks.end(), 0);
+    allocatedBlocks.assign(NrUsers, 0);
 
-    for (int channel = 0; channel < NrOfChannels; ++channel) {
+    for (int channel = 0; channel < NrOfChannels; channel++) {
         int winningUser = -1;
-        Priority winningPriority;
+        double winningPriority = 0.0;
 
-        for (int offset = 0; offset < NrUsers; ++offset) {
+        for (int offset = 0; offset < NrUsers; offset++) {
             const int user = (nextUser + offset) % NrUsers;
-            if (queueLengths[user] <= 0 ||
-                    (maxChannelsPerUser >= 0 && allocatedBlocks[user] >= maxChannelsPerUser))
+            if (queueLengths[user] <= 0)
                 continue;
 
-            const Priority priority = (this->*priorityFunction)(user);
-            const bool isBetter = winningUser == -1 || priority < winningPriority;
+            const double priority = (this->*priorityFunction)(user);
+            const bool isBetter =  priority > winningPriority;
 
             if (isBetter) {
                 winningUser = user;
@@ -121,20 +122,19 @@ void Scheduler::runAuction(PriorityFunction priorityFunction)
         if (winningUser == -1)
             break;
 
-        --queueLengths[winningUser];
-        ++allocatedBlocks[winningUser];
+        queueLengths[winningUser]--;
+        allocatedBlocks[winningUser]++;
         nextUser = (winningUser + 1) % NrUsers;
         lastServedAt[winningUser] = simTime();
-        hasBeenServed[winningUser] = true;
     }
 }
 
 void Scheduler::handleMessage(cMessage *msg)
 {
     if (msg == selfMsg) {
-        runAuction(&Scheduler::weightedRoundRobinPriorityForUser);
+        runAuction(&Scheduler::weightedRoundRobin);
 
-        for (int user = 0; user < NrUsers; ++user) {
+        for (int user = 0; user < NrUsers; user++) {
             if (allocatedBlocks[user] == 0)
                 continue;
 
@@ -153,8 +153,7 @@ void Scheduler::handleMessage(cMessage *msg)
             delete msg;
             throw cRuntimeError("Received queue update for invalid user index %d", user);
         }
-        queueLengths[user] = std::max(0, static_cast<int>(msg->par("ql_info").longValue()));
-        priorityTypes[user] = parsePriorityType(msg->par("priorityType").stringValue());
+        queueLengths[user] = static_cast<int>(msg->par("ql_info").longValue());
         delete msg;
         return;
     }

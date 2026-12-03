@@ -19,34 +19,30 @@ import Scheduler;
 network RadioSch2
 {
     parameters:
-        int embbUsersCount;
-        int urllcUsersCount;
-//= default(3);
+        int userCount = default(5);
 
         @display("bgb=350,256");
     submodules:
-        scheduler: Scheduler {
-            gateSize = parent.embbUsersCount;
-            @display("p=48,117");
+        embbScheduler: Scheduler {
+            gateSize = parent.userCount;
+            @display("p=48,78");
+        }
+        urllcScheduler: Scheduler {
+            gateSize = parent.userCount;
+            @display("p=48,166");
         }
         sink: Sink {
-            gateSize = parent.embbUsersCount + parent.urllcUsersCount;
+            gateSize = 2 * parent.userCount;
             @display("p=300,133");
         }
-        embbUser[embbUsersCount]: User {
-            trafficClass = "eMBB";
-        }
-        urllcUser[urllcUsersCount]: User {
-            trafficClass = "URLLC";
-        }
+        user[userCount]: User;
     connections allowunconnected:
-        for i=0..embbUsersCount - 1 {
-            scheduler.txScheduling[i] --> embbUser[i].rxScheduling;
-            embbUser[i].txPackets --> sink.rxPackets[i];
-            embbUser[i].txInfo --> scheduler.rxInfo[i];
-
-        }
-        for i=0..urllcUsersCount - 1 {
-            urllcUser[i].txPackets --> sink.rxPackets[embbUsersCount + i];
+        for i=0..userCount - 1 {
+            embbScheduler.txScheduling[i] --> user[i].rxEmbbScheduling;
+            urllcScheduler.txScheduling[i] --> user[i].rxUrllcScheduling;
+            user[i].txEmbbPackets --> sink.rxPackets[2 * i];
+            user[i].txUrllcPackets --> sink.rxPackets[2 * i + 1];
+            user[i].txEmbbInfo --> embbScheduler.rxInfo[i];
+            user[i].txUrllcInfo --> urllcScheduler.rxInfo[i];
         }
 }

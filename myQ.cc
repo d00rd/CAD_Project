@@ -43,7 +43,7 @@ void MyQ::handleMessage(cMessage *msg)
         delete msg;
         //empty the queue !
 
-        for(int j = 0; j < nrOfRadioBlocks && !queue.isEmpty(); j++) {
+        for(int j = 0; j < nrOfRadioBlocks; j++) {
             cMessage* packets = (cMessage *)queue.pop();
             send(packets, "txPackets");
         }

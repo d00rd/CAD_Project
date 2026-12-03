@@ -1,8 +1,8 @@
 version 3
-run Sched1-0-20261202-06:31:20-118014
+run Sched1-0-20261203-07:11:37-387963
 attr configname Sched1
-attr datetime 20261202-06:31:20
-attr datetimef 20261202-063120
+attr datetime 20261203-07:11:37
+attr datetimef 20261203-071137
 attr experiment Sched1
 attr inifile omnetpp.ini
 attr iterationvars ""
@@ -10,107 +10,124 @@ attr iterationvarsd ""
 attr iterationvarsf ""
 attr measurement ""
 attr network RadioSch2
-attr processid 118014
+attr processid 387963
 attr repetition 0
 attr replication #0
 attr resultdir results
 attr runnumber 0
 attr seedset 0
 config description "low job arrival rate"
-config *.embbUsersCount 5
-config *.urllcUsersCount 2
-config **.embbUser[*].generator.sendIaTime "0.2 ms"
-config **.urllcUser[*].generator.sendIaTime "2 ms"
+config *.userCount 5
+config **.embbGenerator.sendIaTime "0.2 ms"
+config **.urllcGenerator.sendIaTime "2 ms"
+config *.embbScheduler.schedulingPeriod "1 ms"
+config *.urllcScheduler.schedulingPeriod "0.1 ms"
 config network RadioSch2
 config sim-time-limit 100h
 config cpu-time-limit 300s
 
-par RadioSch2.scheduler typename "\"Scheduler\""
-par RadioSch2.scheduler schedulingPeriod 1ms
+par RadioSch2.embbScheduler typename "\"Scheduler\""
+par RadioSch2.embbScheduler schedulingPeriod 1ms
 attr unit ms
-par RadioSch2.scheduler gateSize 5
-par RadioSch2.scheduler numberOfChannels 10
-par RadioSch2.scheduler maxChannelsPerUser -1
+par RadioSch2.embbScheduler gateSize 5
+par RadioSch2.embbScheduler numberOfChannels 10
+par RadioSch2.urllcScheduler typename "\"Scheduler\""
+par RadioSch2.urllcScheduler schedulingPeriod 0.1ms
+attr unit ms
+par RadioSch2.urllcScheduler gateSize 5
+par RadioSch2.urllcScheduler numberOfChannels 10
 par RadioSch2.sink typename "\"Sink\""
-par RadioSch2.sink gateSize 7
-par RadioSch2.embbUser[0].generator typename "\"Source\""
-par RadioSch2.embbUser[0].generator trafficClass "\"eMBB\""
-par RadioSch2.embbUser[0].generator sendIaTime 0.2ms
+par RadioSch2.sink gateSize 10
+par RadioSch2.user[0].embbGenerator typename "\"Source\""
+par RadioSch2.user[0].embbGenerator trafficClass "\"eMBB\""
+par RadioSch2.user[0].embbGenerator sendIaTime 0.2ms
 attr unit ms
-par RadioSch2.embbUser[0].myqq typename "\"MyQ\""
-par RadioSch2.embbUser[0].myqq qlp 4
-par RadioSch2.embbUser[0].myqq trafficClass "\"eMBB\""
-par RadioSch2.embbUser[0].myqq priorityType "\"medium\""
-par RadioSch2.embbUser[0] typename "\"User\""
-par RadioSch2.embbUser[0] trafficClass "\"eMBB\""
-par RadioSch2.embbUser[0] priorityType "\"medium\""
-par RadioSch2.embbUser[1].generator typename "\"Source\""
-par RadioSch2.embbUser[1].generator trafficClass "\"eMBB\""
-par RadioSch2.embbUser[1].generator sendIaTime 0.2ms
+par RadioSch2.user[0].urllcGenerator typename "\"Source\""
+par RadioSch2.user[0].urllcGenerator trafficClass "\"URLLC\""
+par RadioSch2.user[0].urllcGenerator sendIaTime 2ms
 attr unit ms
-par RadioSch2.embbUser[1].myqq typename "\"MyQ\""
-par RadioSch2.embbUser[1].myqq qlp 4
-par RadioSch2.embbUser[1].myqq trafficClass "\"eMBB\""
-par RadioSch2.embbUser[1].myqq priorityType "\"medium\""
-par RadioSch2.embbUser[1] typename "\"User\""
-par RadioSch2.embbUser[1] trafficClass "\"eMBB\""
-par RadioSch2.embbUser[1] priorityType "\"medium\""
-par RadioSch2.embbUser[2].generator typename "\"Source\""
-par RadioSch2.embbUser[2].generator trafficClass "\"eMBB\""
-par RadioSch2.embbUser[2].generator sendIaTime 0.2ms
+par RadioSch2.user[0].embbQueue typename "\"MyQ\""
+par RadioSch2.user[0].embbQueue qlp 0
+par RadioSch2.user[0].embbQueue trafficClass "\"eMBB\""
+par RadioSch2.user[0].embbQueue priorityType "\"medium\""
+par RadioSch2.user[0].urllcQueue typename "\"MyQ\""
+par RadioSch2.user[0].urllcQueue qlp 0
+par RadioSch2.user[0].urllcQueue trafficClass "\"URLLC\""
+par RadioSch2.user[0].urllcQueue priorityType "\"medium\""
+par RadioSch2.user[0] typename "\"User\""
+par RadioSch2.user[0] priorityType "\"medium\""
+par RadioSch2.user[1].embbGenerator typename "\"Source\""
+par RadioSch2.user[1].embbGenerator trafficClass "\"eMBB\""
+par RadioSch2.user[1].embbGenerator sendIaTime 0.2ms
 attr unit ms
-par RadioSch2.embbUser[2].myqq typename "\"MyQ\""
-par RadioSch2.embbUser[2].myqq qlp 4
-par RadioSch2.embbUser[2].myqq trafficClass "\"eMBB\""
-par RadioSch2.embbUser[2].myqq priorityType "\"medium\""
-par RadioSch2.embbUser[2] typename "\"User\""
-par RadioSch2.embbUser[2] trafficClass "\"eMBB\""
-par RadioSch2.embbUser[2] priorityType "\"medium\""
-par RadioSch2.embbUser[3].generator typename "\"Source\""
-par RadioSch2.embbUser[3].generator trafficClass "\"eMBB\""
-par RadioSch2.embbUser[3].generator sendIaTime 0.2ms
+par RadioSch2.user[1].urllcGenerator typename "\"Source\""
+par RadioSch2.user[1].urllcGenerator trafficClass "\"URLLC\""
+par RadioSch2.user[1].urllcGenerator sendIaTime 2ms
 attr unit ms
-par RadioSch2.embbUser[3].myqq typename "\"MyQ\""
-par RadioSch2.embbUser[3].myqq qlp 4
-par RadioSch2.embbUser[3].myqq trafficClass "\"eMBB\""
-par RadioSch2.embbUser[3].myqq priorityType "\"medium\""
-par RadioSch2.embbUser[3] typename "\"User\""
-par RadioSch2.embbUser[3] trafficClass "\"eMBB\""
-par RadioSch2.embbUser[3] priorityType "\"medium\""
-par RadioSch2.embbUser[4].generator typename "\"Source\""
-par RadioSch2.embbUser[4].generator trafficClass "\"eMBB\""
-par RadioSch2.embbUser[4].generator sendIaTime 0.2ms
+par RadioSch2.user[1].embbQueue typename "\"MyQ\""
+par RadioSch2.user[1].embbQueue qlp 0
+par RadioSch2.user[1].embbQueue trafficClass "\"eMBB\""
+par RadioSch2.user[1].embbQueue priorityType "\"medium\""
+par RadioSch2.user[1].urllcQueue typename "\"MyQ\""
+par RadioSch2.user[1].urllcQueue qlp 0
+par RadioSch2.user[1].urllcQueue trafficClass "\"URLLC\""
+par RadioSch2.user[1].urllcQueue priorityType "\"medium\""
+par RadioSch2.user[1] typename "\"User\""
+par RadioSch2.user[1] priorityType "\"medium\""
+par RadioSch2.user[2].embbGenerator typename "\"Source\""
+par RadioSch2.user[2].embbGenerator trafficClass "\"eMBB\""
+par RadioSch2.user[2].embbGenerator sendIaTime 0.2ms
 attr unit ms
-par RadioSch2.embbUser[4].myqq typename "\"MyQ\""
-par RadioSch2.embbUser[4].myqq qlp 4
-par RadioSch2.embbUser[4].myqq trafficClass "\"eMBB\""
-par RadioSch2.embbUser[4].myqq priorityType "\"medium\""
-par RadioSch2.embbUser[4] typename "\"User\""
-par RadioSch2.embbUser[4] trafficClass "\"eMBB\""
-par RadioSch2.embbUser[4] priorityType "\"medium\""
-par RadioSch2.urllcUser[0].generator typename "\"Source\""
-par RadioSch2.urllcUser[0].generator trafficClass "\"URLLC\""
-par RadioSch2.urllcUser[0].generator sendIaTime 2ms
+par RadioSch2.user[2].urllcGenerator typename "\"Source\""
+par RadioSch2.user[2].urllcGenerator trafficClass "\"URLLC\""
+par RadioSch2.user[2].urllcGenerator sendIaTime 2ms
 attr unit ms
-par RadioSch2.urllcUser[0].myqq typename "\"MyQ\""
-par RadioSch2.urllcUser[0].myqq qlp 4
-par RadioSch2.urllcUser[0].myqq trafficClass "\"URLLC\""
-par RadioSch2.urllcUser[0].myqq priorityType "\"medium\""
-par RadioSch2.urllcUser[0] typename "\"User\""
-par RadioSch2.urllcUser[0] trafficClass "\"URLLC\""
-par RadioSch2.urllcUser[0] priorityType "\"medium\""
-par RadioSch2.urllcUser[1].generator typename "\"Source\""
-par RadioSch2.urllcUser[1].generator trafficClass "\"URLLC\""
-par RadioSch2.urllcUser[1].generator sendIaTime 2ms
+par RadioSch2.user[2].embbQueue typename "\"MyQ\""
+par RadioSch2.user[2].embbQueue qlp 0
+par RadioSch2.user[2].embbQueue trafficClass "\"eMBB\""
+par RadioSch2.user[2].embbQueue priorityType "\"medium\""
+par RadioSch2.user[2].urllcQueue typename "\"MyQ\""
+par RadioSch2.user[2].urllcQueue qlp 0
+par RadioSch2.user[2].urllcQueue trafficClass "\"URLLC\""
+par RadioSch2.user[2].urllcQueue priorityType "\"medium\""
+par RadioSch2.user[2] typename "\"User\""
+par RadioSch2.user[2] priorityType "\"medium\""
+par RadioSch2.user[3].embbGenerator typename "\"Source\""
+par RadioSch2.user[3].embbGenerator trafficClass "\"eMBB\""
+par RadioSch2.user[3].embbGenerator sendIaTime 0.2ms
 attr unit ms
-par RadioSch2.urllcUser[1].myqq typename "\"MyQ\""
-par RadioSch2.urllcUser[1].myqq qlp 4
-par RadioSch2.urllcUser[1].myqq trafficClass "\"URLLC\""
-par RadioSch2.urllcUser[1].myqq priorityType "\"medium\""
-par RadioSch2.urllcUser[1] typename "\"User\""
-par RadioSch2.urllcUser[1] trafficClass "\"URLLC\""
-par RadioSch2.urllcUser[1] priorityType "\"medium\""
+par RadioSch2.user[3].urllcGenerator typename "\"Source\""
+par RadioSch2.user[3].urllcGenerator trafficClass "\"URLLC\""
+par RadioSch2.user[3].urllcGenerator sendIaTime 2ms
+attr unit ms
+par RadioSch2.user[3].embbQueue typename "\"MyQ\""
+par RadioSch2.user[3].embbQueue qlp 0
+par RadioSch2.user[3].embbQueue trafficClass "\"eMBB\""
+par RadioSch2.user[3].embbQueue priorityType "\"medium\""
+par RadioSch2.user[3].urllcQueue typename "\"MyQ\""
+par RadioSch2.user[3].urllcQueue qlp 0
+par RadioSch2.user[3].urllcQueue trafficClass "\"URLLC\""
+par RadioSch2.user[3].urllcQueue priorityType "\"medium\""
+par RadioSch2.user[3] typename "\"User\""
+par RadioSch2.user[3] priorityType "\"medium\""
+par RadioSch2.user[4].embbGenerator typename "\"Source\""
+par RadioSch2.user[4].embbGenerator trafficClass "\"eMBB\""
+par RadioSch2.user[4].embbGenerator sendIaTime 0.2ms
+attr unit ms
+par RadioSch2.user[4].urllcGenerator typename "\"Source\""
+par RadioSch2.user[4].urllcGenerator trafficClass "\"URLLC\""
+par RadioSch2.user[4].urllcGenerator sendIaTime 2ms
+attr unit ms
+par RadioSch2.user[4].embbQueue typename "\"MyQ\""
+par RadioSch2.user[4].embbQueue qlp 0
+par RadioSch2.user[4].embbQueue trafficClass "\"eMBB\""
+par RadioSch2.user[4].embbQueue priorityType "\"medium\""
+par RadioSch2.user[4].urllcQueue typename "\"MyQ\""
+par RadioSch2.user[4].urllcQueue qlp 0
+par RadioSch2.user[4].urllcQueue trafficClass "\"URLLC\""
+par RadioSch2.user[4].urllcQueue priorityType "\"medium\""
+par RadioSch2.user[4] typename "\"User\""
+par RadioSch2.user[4] priorityType "\"medium\""
 par RadioSch2 typename "\"RadioSch2\""
-par RadioSch2 embbUsersCount 5
-par RadioSch2 urllcUsersCount 2
+par RadioSch2 userCount 5
 

@@ -23,7 +23,6 @@ simple Scheduler
         double schedulingPeriod @unit(ms) = default(1 ms);
         int gateSize;
         int numberOfChannels = default(10);
-        int maxChannelsPerUser = default(-1); // -1 means no per-user limit.
 
     gates:
         output txScheduling[gateSize];

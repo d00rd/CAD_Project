@@ -18,31 +18,44 @@ import Source;
 module User
 {
     parameters:
-    	string trafficClass = default("eMBB");
         string priorityType = default("medium");
     	@display("i=block/user");
 
    // @display("bgb=90,160");
 
     gates:
-        output txPackets;
-        output txInfo;
-        input rxScheduling;
+        output txEmbbPackets;
+        output txUrllcPackets;
+        output txEmbbInfo;
+        output txUrllcInfo;
+        input rxEmbbScheduling;
+        input rxUrllcScheduling;
 
     submodules:
-        generator: Source {
-            trafficClass = parent.trafficClass;
+        embbGenerator: Source {
+            trafficClass = "eMBB";
         }
-
-        myqq: MyQ {
-            trafficClass = parent.trafficClass;
+        urllcGenerator: Source {
+            trafficClass = "URLLC";
+        }
+        embbQueue: MyQ {
+            qlp = 0;
+            trafficClass = "eMBB";
+            priorityType = parent.priorityType;
+        }
+        urllcQueue: MyQ {
+            qlp = 0;
+            trafficClass = "URLLC";
             priorityType = parent.priorityType;
         }
 
     connections:
-        rxScheduling --> myqq.rxScheduling;
-        generator.txPackets --> myqq.rxPackets;
-        myqq.txPackets --> txPackets;
-        myqq.txInfo --> txInfo;
-
+        embbGenerator.txPackets --> embbQueue.rxPackets;
+        urllcGenerator.txPackets --> urllcQueue.rxPackets;
+        rxEmbbScheduling --> embbQueue.rxScheduling;
+        rxUrllcScheduling --> urllcQueue.rxScheduling;
+        embbQueue.txPackets --> txEmbbPackets;
+        urllcQueue.txPackets --> txUrllcPackets;
+        embbQueue.txInfo --> txEmbbInfo;
+        urllcQueue.txInfo --> txUrllcInfo;
 }
