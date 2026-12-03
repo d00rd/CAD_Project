@@ -45,6 +45,7 @@ private:
     std::vector<PriorityType> priorityTypes;
     std::vector<simtime_t> lastServedAt;
 
+    PriorityType parsePriorityType(const char *priorityType) const;
     int priorityWeightForUser(int user) const;
     double roundRobinPriorityForUser(int user) const;
     double weightedRoundRobinPriorityForUser(int user) const;

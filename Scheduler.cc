@@ -68,6 +68,8 @@ PriorityType Scheduler::parsePriorityType(const char *priorityType) const
         return PriorityType::Medium;
     if (type == "high")
         return PriorityType::High;
+    throw cRuntimeError("Unknown priorityType '%s'; expected 'low', 'medium', or 'high'",
+                        priorityType);
 }
 
 int Scheduler::priorityWeightForUser(int user) const
@@ -80,19 +82,19 @@ int Scheduler::priorityWeightForUser(int user) const
     throw cRuntimeError("Invalid priority type for user %d", user);
 }
 
-double Scheduler::roundRobin(int user) const
+double Scheduler::roundRobinPriorityForUser(int user) const
 {
     return (simTime() - lastServedAt[user]).dbl();
 }
 
-double Scheduler::weightedRoundRobin(int user) const
+double Scheduler::weightedRoundRobinPriorityForUser(int user) const
 {
     const simtime_t weightedElapsed = (simTime() - lastServedAt[user]) *
             priorityWeightForUser(user);
     return weightedElapsed.dbl();
 }
 
-double Scheduler::opportunistic(int user) const
+double Scheduler::opportunisticPriorityForUser(int user) const
 {
     return priorityWeightForUser(user);
 }
@@ -132,7 +134,7 @@ void Scheduler::runAuction(PriorityFunction priorityFunction)
 void Scheduler::handleMessage(cMessage *msg)
 {
     if (msg == selfMsg) {
-        runAuction(&Scheduler::weightedRoundRobin);
+        runAuction(&Scheduler::weightedRoundRobinPriorityForUser);
 
         for (int user = 0; user < NrUsers; user++) {
             if (allocatedBlocks[user] == 0)
